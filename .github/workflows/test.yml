@@ -1,0 +1,23 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  package-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Syntax-check all provisioning scripts
+        run: |
+          find . -name '*.mjs' -print0 | xargs -0 -n1 node --check
+
+      - name: Verify package was applied to a stand (applied.json)
+        run: test -f compose/applied.json
